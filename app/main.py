@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
@@ -29,15 +30,21 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from app.database import Base, SessionLocal, engine, get_db
+from app.database import Base, SessionLocal, engine, get_db, is_sqlite
 from app.models import PartnerHospital, PatientInquiry, ProcedureCost
+from app.storage import (
+    delete_report_from_supabase,
+    download_report_from_supabase,
+    is_supabase_storage_enabled,
+    upload_report_to_supabase,
+)
 from app.schemas import (
     SPECIALTY_OPTIONS,
     VALID_STATUSES,
@@ -165,7 +172,7 @@ def _matches_file_signature(ext: str, header: bytes) -> bool:
 async def _save_uploaded_report(
     upload: UploadFile,
 ) -> tuple[str, str, str, int]:
-    """Validate and safely store an uploaded medical report using a UUID filename."""
+    """Validate and safely store an uploaded medical report (Supabase or local disk)."""
     original_raw = upload.filename or ""
     ext = Path(original_raw).suffix.lower()
 
@@ -182,8 +189,59 @@ async def _save_uploaded_report(
             detail="Unsupported file content type. Please upload a PDF, JPG, or PNG file.",
         )
 
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     stored_filename = f"{uuid.uuid4().hex}{ext}"
+    sanitized_name = _sanitize_original_filename(original_raw)
+    canonical_mime = ALLOWED_UPLOAD_EXTENSIONS[ext]
+
+    if is_supabase_storage_enabled():
+        buffer = bytearray()
+        total_bytes = 0
+        header_checked = False
+        try:
+            while True:
+                chunk = await upload.read(UPLOAD_CHUNK_SIZE)
+                if not chunk:
+                    break
+                if not header_checked:
+                    if not _matches_file_signature(ext, chunk[:16]):
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=(
+                                "The uploaded file content does not match its extension. "
+                                "Please upload a valid PDF, JPG, or PNG document."
+                            ),
+                        )
+                    header_checked = True
+                total_bytes += len(chunk)
+                if total_bytes > MAX_UPLOAD_BYTES:
+                    raise HTTPException(
+                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        detail="File exceeds the 10 MB maximum size limit.",
+                    )
+                buffer.extend(chunk)
+        finally:
+            await upload.close()
+
+        if total_bytes == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="The uploaded file appears to be empty.",
+            )
+
+        try:
+            await asyncio.to_thread(
+                upload_report_to_supabase, stored_filename, bytes(buffer), canonical_mime
+            )
+        except Exception as exc:
+            logger.exception("Failed to upload medical report to Supabase: %s", exc)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Could not store the uploaded file in cloud storage. Please try again.",
+            ) from exc
+
+        return stored_filename, sanitized_name, canonical_mime, total_bytes
+
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     destination = (UPLOAD_DIR / stored_filename).resolve()
 
     if destination.parent != UPLOAD_DIR.resolve():
@@ -240,8 +298,6 @@ async def _save_uploaded_report(
             detail="The uploaded file appears to be empty.",
         )
 
-    sanitized_name = _sanitize_original_filename(original_raw)
-    canonical_mime = ALLOWED_UPLOAD_EXTENSIONS[ext]
     return stored_filename, sanitized_name, canonical_mime, total_bytes
 
 
@@ -629,6 +685,38 @@ def download_medical_report(
         )
 
     safe_name = Path(inquiry.report_filename).name
+    download_label = inquiry.report_original_name or f"{inquiry.reference_id}{Path(safe_name).suffix}"
+
+    if is_supabase_storage_enabled():
+        try:
+            file_bytes = download_report_from_supabase(safe_name)
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Uploaded report file could not be located in cloud storage.",
+            ) from exc
+        except Exception as exc:
+            logger.exception("Failed to download medical report from Supabase: %s", exc)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Unable to retrieve the medical report from storage right now.",
+            ) from exc
+
+        ascii_fallback = re.sub(r'[^A-Za-z0-9._\- ]+', "_", download_label) or "medical_report"
+        disposition = (
+            f'attachment; filename="{ascii_fallback}"; '
+            f"filename*=UTF-8''{quote(download_label)}"
+        )
+        return Response(
+            content=file_bytes,
+            media_type=inquiry.report_content_type or "application/octet-stream",
+            headers={
+                "Content-Disposition": disposition,
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store",
+            },
+        )
+
     file_path = (UPLOAD_DIR / safe_name).resolve()
     if file_path.parent != UPLOAD_DIR.resolve() or not file_path.is_file():
         raise HTTPException(
@@ -636,7 +724,6 @@ def download_medical_report(
             detail="Uploaded report file could not be located on the server.",
         )
 
-    download_label = inquiry.report_original_name or f"{inquiry.reference_id}{file_path.suffix}"
     return FileResponse(
         path=str(file_path),
         media_type=inquiry.report_content_type or "application/octet-stream",
@@ -655,8 +742,13 @@ def download_medical_report(
 
 @app.get("/api/health", tags=["System"])
 def health_check():
-    """Simple liveness endpoint for local checks."""
-    return {"status": "ok", "service": "caredeskindia"}
+    """Simple liveness endpoint reporting active storage backends (no secrets)."""
+    return {
+        "status": "ok",
+        "service": "caredeskindia",
+        "db": "sqlite" if is_sqlite else "postgres",
+        "storage": "supabase" if is_supabase_storage_enabled() else "local",
+    }
 
 
 @app.get("/api/procedures", response_model=list[ProcedureCostOut], tags=["Catalog"])
@@ -767,9 +859,12 @@ async def create_inquiry(
     except Exception as exc:
         db.rollback()
         if stored_filename:
-            orphan = (UPLOAD_DIR / stored_filename).resolve()
-            if orphan.parent == UPLOAD_DIR.resolve() and orphan.exists():
-                orphan.unlink(missing_ok=True)
+            if is_supabase_storage_enabled():
+                delete_report_from_supabase(stored_filename)
+            else:
+                orphan = (UPLOAD_DIR / stored_filename).resolve()
+                if orphan.parent == UPLOAD_DIR.resolve() and orphan.exists():
+                    orphan.unlink(missing_ok=True)
         logger.exception("Failed to save patient inquiry: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
