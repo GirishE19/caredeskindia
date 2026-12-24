@@ -87,8 +87,8 @@ ALLOWED_CONTENT_TYPES: set[str] = {
     "application/octet-stream",  # fallback when browser sends generic type; verified by magic bytes
 }
 
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "carevya-admin-2026")
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "Girish")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "1122334455")
 SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip()
 SESSION_COOKIE_NAME = "cdi_admin_session"
 SESSION_TTL_SECONDS = 12 * 3600  # 12 hours
