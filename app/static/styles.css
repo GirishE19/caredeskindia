@@ -1,0 +1,92 @@
+/* CareDesk India minimal custom stylesheet — complements Tailwind CSS CDN */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Soft radial backdrop for hero */
+.hero-surface {
+  background:
+    radial-gradient(64rem 34rem at 92% -10%, rgba(13, 148, 136, 0.10), transparent 60%),
+    radial-gradient(48rem 28rem at -8% 12%, rgba(15, 23, 42, 0.05), transparent 55%),
+    #f8fafc;
+}
+
+/* Subtle grid texture inside dark accent panels */
+.grid-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Accessible focus rings matching brand teal */
+:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* Custom subtle scrollbar for wide tables */
+.table-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+.table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* File upload dropzone active state */
+.dropzone-active {
+  border-color: #0d9488 !important;
+  background-color: #f0fdfa !important;
+}
+
+/* Gentle fade-in for dynamic confirmation / toast messages */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.28s ease-out both;
+}
+
+/* Details accordion marker cleanup */
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+/* Floating WhatsApp gentle hover lift */
+.whatsapp-fab {
+  box-shadow: 0 12px 28px -6px rgba(13, 148, 136, 0.45), 0 4px 10px -2px rgba(15, 23, 42, 0.15);
+}
+.whatsapp-fab:hover {
+  transform: translateY(-2px);
+}

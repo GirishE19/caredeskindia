@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local data & secrets
+*.db
+*.db-shm
+*.db-wal
+.env
+
+# Uploaded medical reports (keep directory placeholder)
+uploads/*
+!uploads/.gitkeep

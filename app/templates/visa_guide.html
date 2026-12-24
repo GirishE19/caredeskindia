@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}India Medical Visa Guide (e-Medical &amp; Attendant Visa) — CareDesk India{% endblock %}
+{% block description %}Step-by-step overview of India's e-Medical Visa, Regular Medical Visa, and Medical Attendant Visa (MX) for international patients traveling to Bengaluru.{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<section class="hero-surface border-b border-slate-200/70">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <nav class="text-xs font-medium text-slate-500 mb-4" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-teal-700 transition-colors">Home</a>
+      <span class="mx-2">/</span>
+      <span class="text-navy">Medical Visa Guide</span>
+    </nav>
+
+    <div class="max-w-3xl">
+      <span class="inline-flex items-center gap-2 rounded-full bg-teal-50 border border-teal-200/80 px-3.5 py-1 text-xs font-semibold text-teal-800 mb-4">
+        Travel &amp; Entry Preparation
+      </span>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy leading-tight">
+        India Medical Visa Guide for Bengaluru Patients
+      </h1>
+      <p class="mt-3.5 text-base sm:text-lg text-slate-600 leading-relaxed">
+        Understand the difference between India's <strong>e-Medical Visa</strong>,
+        <strong>Regular Medical Visa</strong>, and <strong>Medical Attendant Visa (MX)</strong>,
+        plus how Visa Invitation Letters (VIL) work before you book flights.
+      </p>
+    </div>
+
+    <!-- Official Portal Reminder Alert -->
+    <div class="mt-8 rounded-2xl border border-amber-300/80 bg-amber-50 p-4 sm:p-5 flex items-start gap-3.5 max-w-4xl">
+      <svg class="w-5 h-5 text-amber-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      <div class="text-sm text-amber-950 leading-relaxed">
+        <strong class="font-semibold">Important Official Portal Reminder:</strong>
+        Visa eligibility, fees, permitted ports of entry, and country lists can change. Always verify
+        current requirements and submit applications only through the official Government of India portal:
+        <a href="https://indianvisaonline.gov.in/" target="_blank" rel="noopener noreferrer" class="font-semibold underline decoration-amber-600 underline-offset-2 hover:text-amber-800">
+          indianvisaonline.gov.in
+        </a>.
+        Avoid unofficial look-alike websites charging inflated service fees.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Visa Types Comparison -->
+<section class="py-14 sm:py-16 bg-white border-b border-slate-200/70">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-10">
+      <p class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-2">Visa Options</p>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-navy">
+        e-Medical Visa vs. Regular Medical Visa vs. Attendant Visa
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- e-Medical Visa -->
+      <div class="rounded-2xl border-2 border-teal-200 bg-teal-50/30 p-6 sm:p-7 flex flex-col shadow-card">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex rounded-full bg-teal-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+            Most Common
+          </span>
+          <span class="text-xs font-semibold text-teal-800">Online Application</span>
+        </div>
+        <h3 class="font-display text-xl font-bold text-navy">e-Medical Visa (e-MED)</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+          Best for eligible nationalities traveling for planned procedures, consultations, IVF, dental care, or Ayurveda retreats.
+        </p>
+
+        <dl class="mt-5 space-y-3 text-sm border-t border-teal-200/70 pt-4">
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Typical Validity / Stay</dt>
+            <dd class="font-semibold text-navy text-right">60 days from arrival*</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Entries</dt>
+            <dd class="font-semibold text-navy text-right">Triple entry</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Processing</dt>
+            <dd class="font-semibold text-navy text-right">~3–5 business days</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Where to Apply</dt>
+            <dd class="font-semibold text-navy text-right">Online (ETA via email)</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Hospital Letter</dt>
+            <dd class="font-semibold text-navy text-right">Required (VIL copy)</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Regular Medical Visa -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 flex flex-col shadow-card">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex rounded-full bg-navy px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+            Longer Stays
+          </span>
+          <span class="text-xs font-semibold text-slate-500">Embassy / Consulate</span>
+        </div>
+        <h3 class="font-display text-xl font-bold text-navy">Regular Medical Visa (MED)</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+          Issued as a passport sticker by the Indian Embassy/High Commission for complex care, repeat visits, or non-e-Visa nationalities.
+        </p>
+
+        <dl class="mt-5 space-y-3 text-sm border-t border-slate-200 pt-4">
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Typical Validity / Stay</dt>
+            <dd class="font-semibold text-navy text-right">Up to 1 year (or treatment)*</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Entries</dt>
+            <dd class="font-semibold text-navy text-right">Up to 3 (or multiple)*</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Processing</dt>
+            <dd class="font-semibold text-navy text-right">~5–15 business days</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Where to Apply</dt>
+            <dd class="font-semibold text-navy text-right">Embassy / VFS center</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Hospital Letter</dt>
+            <dd class="font-semibold text-navy text-right">Required (official VIL)</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Medical Attendant Visa -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 flex flex-col shadow-card">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
+            Companions
+          </span>
+          <span class="text-xs font-semibold text-teal-700">Max 2 Attendants</span>
+        </div>
+        <h3 class="font-display text-xl font-bold text-navy">Medical Attendant Visa (MX)</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+          For family members or caregivers accompanying the patient. Up to <strong>2 attendants</strong> may be issued co-terminus visas per patient.
+        </p>
+
+        <dl class="mt-5 space-y-3 text-sm border-t border-slate-200 pt-4">
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Eligibility</dt>
+            <dd class="font-semibold text-navy text-right">Up to 2 blood relatives / family</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Available As</dt>
+            <dd class="font-semibold text-navy text-right">e-MEDX or Sticker MX</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Validity</dt>
+            <dd class="font-semibold text-navy text-right">Matches primary patient visa</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">VIL Requirement</dt>
+            <dd class="font-semibold text-navy text-right">Names listed on hospital VIL</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-slate-500">Application</dt>
+            <dd class="font-semibold text-navy text-right">Separate form linked to patient</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <p class="mt-4 text-xs text-slate-500">
+      *Exact durations, extensions (via FRRO in Bengaluru), and entry limits depend on your nationality and Indian immigration rules in effect at the time of application.
+    </p>
+  </div>
+</section>
+
+<!-- VIL Timeline & Step-by-Step -->
+<section class="py-14 sm:py-16 bg-surface border-b border-slate-200/70">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-10">
+      <p class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-2">Timeline</p>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-navy">
+        Visa Invitation Letter (VIL) &amp; Application Timeline
+      </h2>
+      <p class="mt-2 text-sm sm:text-base text-slate-600">
+        Allow roughly <strong>10–14 days</strong> before intended travel for smooth e-Medical Visa preparation, or <strong>3–4 weeks</strong> for Embassy sticker visas.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% set timeline = [
+        ("Day 1–2", "1. Confirm Hospital Quote", "Review official treatment estimates and select the Bengaluru hospital and doctor you prefer."),
+        ("Day 2–3", "2. Share Passport Copies", "Provide clear passport bio-page scans for the patient and up to 2 accompanying medical attendants."),
+        ("Day 3–6", "3. Hospital Issues VIL", "The hospital's International Patient Desk issues an official Visa Invitation Letter on hospital letterhead (typically 1–3 business days)."),
+        ("Day 6–7", "4. Submit Official Application", "Complete the online form on indianvisaonline.gov.in, upload the VIL and required documents, and pay the government fee."),
+        ("Day 8–12", "5. Receive Approval (ETA / Visa)", "e-Medical Visa ETA typically arrives by email within 3–5 business days. Regular embassy visas take ~5–15 business days."),
+        ("Before Flight", "6. Travel & FRRO Readiness", "Print copies of your ETA/visa and VIL for immigration at Kempegowda International Airport (BLR). Plan FRRO registration if required after arrival.")
+      ] %}
+      {% for day, title, desc in timeline %}
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-card">
+        <span class="inline-flex rounded-lg bg-teal-50 border border-teal-100 px-2.5 py-1 text-xs font-bold text-teal-800 mb-3">
+          {{ day }}
+        </span>
+        <h3 class="font-display text-base font-bold text-navy">{{ title }}</h3>
+        <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Required Documents Checklist -->
+<section class="py-14 sm:py-16 bg-white border-b border-slate-200/70">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-2">Interactive Checklist</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-navy">
+          Required Documents Checklist
+        </h2>
+        <p class="mt-2 text-sm text-slate-600">
+          Tick off items as you gather them (saved locally in your browser for convenience).
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="checklist-progress" class="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-3.5 py-1.5">
+          0 / 10 ready
+        </span>
+        <button id="reset-checklist-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-navy underline">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Patient Documents -->
+      <div class="rounded-2xl border border-slate-200 bg-surface p-6">
+        <h3 class="font-display text-lg font-bold text-navy mb-4">For the Primary Patient</h3>
+        <ul class="space-y-3">
+          {% set patient_docs = [
+            ("doc-passport", "Passport valid for at least 6 months from arrival, with 2+ blank pages"),
+            ("doc-photo", "Recent color passport-size photograph (white background, square digital JPEG for e-Visa)"),
+            ("doc-vil", "Official Visa Invitation Letter (VIL) issued on the Indian hospital's letterhead"),
+            ("doc-records", "Copies of recent diagnosis / medical reports and local doctor referral (if requested)"),
+            ("doc-funds", "Proof of sufficient funds / return or onward travel itinerary"),
+            ("doc-yellow", "Yellow Fever Vaccination Certificate (only if arriving from or transiting an affected country)")
+          ] %}
+          {% for doc_id, label in patient_docs %}
+          <li>
+            <label class="flex items-start gap-3 cursor-pointer p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-300 transition-colors">
+              <input type="checkbox" data-doc-id="{{ doc_id }}" class="doc-checkbox mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 shrink-0" />
+              <span class="text-sm text-slate-700 leading-snug">{{ label }}</span>
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Attendant & Arrival -->
+      <div class="rounded-2xl border border-slate-200 bg-surface p-6">
+        <h3 class="font-display text-lg font-bold text-navy mb-4">For Medical Attendants (Max 2) &amp; Arrival</h3>
+        <ul class="space-y-3">
+          {% set attendant_docs = [
+            ("doc-att-passport", "Attendant passport(s) valid 6+ months with blank pages (separate application per attendant)"),
+            ("doc-att-vil", "Hospital VIL explicitly listing each attendant's full name, passport number, and relationship"),
+            ("doc-att-rel", "Proof of relationship to the patient (e.g., marriage/birth certificate or national ID)"),
+            ("doc-frro", "Printed ETA/visa copies + Bengaluru stay address ready for airport arrival & FRRO registration if required")
+          ] %}
+          {% for doc_id, label in attendant_docs %}
+          <li>
+            <label class="flex items-start gap-3 cursor-pointer p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-300 transition-colors">
+              <input type="checkbox" data-doc-id="{{ doc_id }}" class="doc-checkbox mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 shrink-0" />
+              <span class="text-sm text-slate-700 leading-snug">{{ label }}</span>
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <div class="mt-6 rounded-xl bg-navy text-slate-200 p-4 text-xs leading-relaxed">
+          <strong class="text-white block mb-1">Tip for Bengaluru Arrivals (BLR):</strong>
+          Always travel on a Medical / e-Medical Visa rather than a Tourist Visa when visiting for planned hospital procedures. Some hospitals are legally required to check for the appropriate medical visa category prior to admission.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ & CTA -->
+<section class="py-14 sm:py-16 bg-surface">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-bold text-navy text-center mb-8">Frequently Asked Visa Questions</h2>
+
+    <div class="space-y-3">
+      <details class="group rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm sm:text-base text-navy list-none">
+          Can CareDesk India guarantee visa approval or process government fees?
+          <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+          No. Only the Government of India and its embassies/consulates grant or refuse visas. CareDesk India helps you coordinate the official hospital Visa Invitation Letter and guides you on how to prepare documents for your own application on <strong>indianvisaonline.gov.in</strong>.
+        </p>
+      </details>
+
+      <details class="group rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm sm:text-base text-navy list-none">
+          What if my treatment takes longer than 60 days on an e-Medical Visa?
+          <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+          If your treating doctor recommends extended recovery or staged procedures, extensions may be requested through the Foreigners Regional Registration Office (FRRO) in Bengaluru with supporting hospital letters. For planned multi-month treatments, consider applying for a Regular Medical Visa before travel.
+        </p>
+      </details>
+
+      <details class="group rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm sm:text-base text-navy list-none">
+          Is Kempegowda International Airport (Bengaluru) eligible for e-Medical Visa entry?
+          <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+          Yes, Bengaluru (BLR) is historically one of India's designated international airports for e-Visa entry. Always double-check the current list of designated entry ports on the official portal before booking tickets.
+        </p>
+      </details>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="mt-12 rounded-3xl bg-navy text-white p-7 sm:p-10 text-center grid-dots">
+      <h3 class="font-display text-2xl font-bold">Ready for an Official Quote &amp; Visa Invitation Letter?</h3>
+      <p class="mt-2.5 text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+        Submit your treatment inquiry to receive transparent Bengaluru hospital quotes first — no visa letter fees or commitments until you choose a hospital.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+        <a href="/#inquiry-form" class="inline-flex items-center justify-center rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-700 transition-colors">
+          Start Free Quote Inquiry
+        </a>
+        <a href="https://indianvisaonline.gov.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-white/10 border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors">
+          Visit Official Portal &nearr;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const STORAGE_KEY = 'caredeskindia_visa_checklist_v1';
+    const checkboxes = Array.from(document.querySelectorAll('.doc-checkbox'));
+    const progressEl = document.getElementById('checklist-progress');
+    const resetBtn = document.getElementById('reset-checklist-btn');
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_e) {
+        // Ignore storage quota / privacy mode restrictions
+      }
+    }
+
+    function updateProgress() {
+      const done = checkboxes.filter((cb) => cb.checked).length;
+      if (progressEl) {
+        progressEl.textContent = `${done} / ${checkboxes.length} ready`;
+      }
+    }
+
+    const state = loadState();
+    checkboxes.forEach((cb) => {
+      const id = cb.getAttribute('data-doc-id');
+      if (id && state[id]) cb.checked = true;
+      cb.addEventListener('change', () => {
+        if (id) {
+          state[id] = cb.checked;
+          saveState(state);
+        }
+        updateProgress();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      checkboxes.forEach((cb) => (cb.checked = false));
+      saveState({});
+      updateProgress();
+    });
+
+    updateProgress();
+  })();
+</script>
+{% endblock %}

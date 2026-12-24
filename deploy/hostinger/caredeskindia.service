@@ -1,0 +1,28 @@
+[Unit]
+Description=CareDesk India (FastAPI / Uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=caredeskindia
+Group=caredeskindia
+WorkingDirectory=/var/www/caredeskindia
+EnvironmentFile=/etc/caredeskindia.env
+
+# Keep --workers 1 while using SQLite to avoid database write-lock contention.
+# Switch DATABASE_URL to PostgreSQL before increasing --workers.
+ExecStart=/var/www/caredeskindia/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+# Basic process hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/caredeskindia
+
+[Install]
+WantedBy=multi-user.target
