@@ -32,15 +32,15 @@ SPECIALTY_OPTIONS: tuple[str, ...] = (
 )
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
-PHONE_REGEX = re.compile(r"^\+?[0-9][0-9\s\-().]{6,22}$")
+PHONE_REGEX = re.compile(r"^\+?[0-9][0-9\s\-().]{2,22}$")
 
 
 class InquiryFormData(BaseModel):
     """Validates multipart form fields submitted on the public inquiry form."""
 
-    full_name: str = Field(..., min_length=2, max_length=150)
-    email: str = Field(..., min_length=5, max_length=255)
-    whatsapp_number: str = Field(..., min_length=7, max_length=32)
+    full_name: str = Field(..., min_length=1, max_length=150)
+    email: str = Field(..., min_length=3, max_length=255)
+    whatsapp_number: str = Field(..., min_length=3, max_length=32)
     home_country: str = Field(..., min_length=2, max_length=100)
     preferred_language: str = Field(default="English", min_length=2, max_length=60)
     specialty: str = Field(..., min_length=2, max_length=100)
@@ -82,9 +82,9 @@ class InquiryFormData(BaseModel):
     @classmethod
     def _validate_whatsapp(cls, value: str) -> str:
         digits = re.sub(r"\D", "", value)
-        if not PHONE_REGEX.match(value) or len(digits) < 7 or len(digits) > 15:
+        if not PHONE_REGEX.match(value) or len(digits) < 3 or len(digits) > 15:
             raise ValueError(
-                "Please enter a valid WhatsApp number including your country code (e.g., +44 7700 900123)."
+                "Please enter a valid WhatsApp number (3 to 15 digits, including country code if available)."
             )
         return value
 
