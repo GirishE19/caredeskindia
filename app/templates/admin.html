@@ -21,7 +21,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <a href="/admin" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-navy hover:bg-slate-50 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15"/></svg>
           Refresh
@@ -29,6 +29,11 @@
         <a href="/" class="inline-flex items-center gap-1.5 rounded-xl bg-navy px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-navy-800 transition-colors">
           View Public Site
         </a>
+        <form method="post" action="/admin/logout" class="inline">
+          <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors">
+            Log out
+          </button>
+        </form>
       </div>
     </div>
 
@@ -276,6 +281,10 @@
             body: JSON.stringify({ status: newStatus }),
           });
           const data = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            window.location.href = '/admin/login';
+            return;
+          }
           if (!response.ok) {
             throw new Error(data.detail || 'Could not update inquiry status.');
           }

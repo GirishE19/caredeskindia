@@ -73,8 +73,9 @@ The app works immediately with default values. To customize credentials or conta
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ADMIN_USERNAME` | `admin` | HTTP Basic Auth username for `/admin` & admin APIs |
-| `ADMIN_PASSWORD` | `carevya-admin-2026` | HTTP Basic Auth password (**change before deployment!**) |
+| `ADMIN_USERNAME` | `admin` | Admin login username for `/admin` & admin APIs |
+| `ADMIN_PASSWORD` | `carevya-admin-2026` | Admin login password (**change before deployment!**) |
+| `SESSION_SECRET` | *(derived from `ADMIN_PASSWORD`)* | Optional secret key for signing `HttpOnly` admin session cookies |
 | `WHATSAPP_NUMBER` | `916361320183` | Concierge WhatsApp number for `wa.me` button |
 | `CONCIERGE_EMAIL` | `concierge@caredeskindia.example` | Footer contact email placeholder |
 | `DATABASE_URL` | `sqlite:///.../carevya.db` | Optional SQLAlchemy database URL override |
@@ -101,7 +102,7 @@ uvicorn app.main:app --reload
 
 - **Public Landing Page (`/`):** Hero with trust badges, interactive filterable & searchable Bengaluru procedure cost comparison table (Orthopedics, Dental, IVF, Cardiac, Ayurveda), 4-step workflow, accredited hospital showcase, floating WhatsApp placeholder button, and quote inquiry form with optional medical report upload and mandatory non-medical consent checkbox.
 - **Medical Visa Guide (`/visa-guide`):** Clear comparison of e-Medical Visa (`e-MED`), Regular Medical Visa (`MED`), and Medical Attendant Visa (`MX` — up to 2 attendants), VIL timeline, interactive checklist persisted in browser `localStorage`, FAQ accordion, and reminders to verify rules on `https://indianvisaonline.gov.in/`.
-- **Admin Dashboard (`/admin`):** Protected by HTTP Basic Auth. Lists inquiries newest-first with Reference ID (`CRV-YYYY-0001`), clickable `wa.me` WhatsApp links, protected report download endpoint (`/admin/inquiries/{id}/report`), live status dropdown (`PATCH /api/inquiries/{id}/status`), status filters, search, and auto-updating summary counters.
+- **Admin Dashboard (`/admin`):** Protected by a mobile-friendly `/admin/login` page using signed `HttpOnly` session cookies (plus optional Basic Auth fallback for `curl`/API scripts) and a Log out button. Lists inquiries newest-first with Reference ID (`CRV-YYYY-0001`), clickable `wa.me` WhatsApp links, protected report download endpoint (`/admin/inquiries/{id}/report`), live status dropdown (`PATCH /api/inquiries/{id}/status`), status filters, search, and auto-updating summary counters.
 
 ---
 
@@ -113,9 +114,9 @@ uvicorn app.main:app --reload
 | `GET` | `/api/procedures` | Public | List procedure costs (`?specialty=Cardiac`) |
 | `GET` | `/api/hospitals` | Public | List partner hospitals |
 | `POST` | `/api/inquiries` | Public | Submit inquiry (`multipart/form-data`, optional PDF/JPG/PNG ≤ 10 MB) |
-| `GET` | `/api/inquiries` | Basic Auth | List all patient inquiries |
-| `PATCH` | `/api/inquiries/{id}/status` | Basic Auth | Update status (`New`, `Quotes Sent`, `VIL Issued`, `Arrived`, `Completed`) |
-| `GET` | `/admin/inquiries/{id}/report` | Basic Auth | Download uploaded medical report securely |
+| `GET` | `/api/inquiries` | Admin cookie / Basic Auth | List all patient inquiries |
+| `PATCH` | `/api/inquiries/{id}/status` | Admin cookie / Basic Auth | Update status (`New`, `Quotes Sent`, `VIL Issued`, `Arrived`, `Completed`) |
+| `GET` | `/admin/inquiries/{id}/report` | Admin cookie / Basic Auth | Download uploaded medical report securely |
 
 ---
 

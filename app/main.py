@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
+import json
 import logging
 import os
 import re
 import secrets
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Annotated
 from urllib.parse import quote
 
 import aiofiles
@@ -25,8 +29,7 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
@@ -79,6 +82,9 @@ ALLOWED_CONTENT_TYPES: set[str] = {
 
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "carevya-admin-2026")
+SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip()
+SESSION_COOKIE_NAME = "cdi_admin_session"
+SESSION_TTL_SECONDS = 12 * 3600  # 12 hours
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "916361320183")
 CONCIERGE_EMAIL = os.getenv("CONCIERGE_EMAIL", "concierge@caredeskindia.example")
 
@@ -103,8 +109,6 @@ LANGUAGE_OPTIONS: tuple[str, ...] = (
 
 logger = logging.getLogger("caredeskindia")
 logging.basicConfig(level=logging.INFO)
-
-security = HTTPBasic(auto_error=True)
 
 
 # ---------------------------------------------------------------------------
@@ -241,23 +245,117 @@ async def _save_uploaded_report(
     return stored_filename, sanitized_name, canonical_mime, total_bytes
 
 
-def verify_admin(
-    credentials: Annotated[HTTPBasicCredentials, Depends(security)],
-) -> str:
-    """Authenticate admin routes using constant-time HTTP Basic Auth comparison."""
+def _session_signing_key() -> bytes:
+    """Return HMAC key for signing admin session cookies."""
+    if SESSION_SECRET:
+        return hashlib.sha256(SESSION_SECRET.encode("utf-8")).digest()
+    return hashlib.sha256(f"caredeskindia-session:{ADMIN_PASSWORD}".encode("utf-8")).digest()
+
+
+def _is_https_request(request: Request) -> bool:
+    """Detect HTTPS locally or behind a reverse proxy (Render / Nginx)."""
+    forwarded_proto = request.headers.get("x-forwarded-proto", "")
+    if forwarded_proto:
+        return forwarded_proto.split(",")[0].strip().lower() == "https"
+    return request.url.scheme == "https"
+
+
+def _credentials_match(username: str, password: str) -> bool:
+    """Constant-time check against configured admin credentials."""
     username_ok = secrets.compare_digest(
-        credentials.username.encode("utf-8"), ADMIN_USERNAME.encode("utf-8")
+        username.encode("utf-8"), ADMIN_USERNAME.encode("utf-8")
     )
     password_ok = secrets.compare_digest(
-        credentials.password.encode("utf-8"), ADMIN_PASSWORD.encode("utf-8")
+        password.encode("utf-8"), ADMIN_PASSWORD.encode("utf-8")
     )
-    if not (username_ok and password_ok):
+    return username_ok and password_ok
+
+
+def create_session_token(username: str) -> str:
+    """Create a signed, expiring session token using stdlib HMAC-SHA256."""
+    payload = {"u": username, "exp": int(time.time()) + SESSION_TTL_SECONDS}
+    encoded_payload = (
+        base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+        .rstrip(b"=")
+        .decode("ascii")
+    )
+    signature = hmac.new(
+        _session_signing_key(), encoded_payload.encode("ascii"), hashlib.sha256
+    ).hexdigest()
+    return f"{encoded_payload}.{signature}"
+
+
+def verify_session_token(token: str | None) -> str | None:
+    """Validate a signed session cookie token and return the admin username if valid."""
+    if not token or "." not in token:
+        return None
+    encoded_payload, _, provided_sig = token.partition(".")
+    if not encoded_payload or not provided_sig:
+        return None
+
+    expected_sig = hmac.new(
+        _session_signing_key(), encoded_payload.encode("ascii"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(provided_sig, expected_sig):
+        return None
+
+    try:
+        padding = "=" * (-len(encoded_payload) % 4)
+        payload = json.loads(
+            base64.urlsafe_b64decode(encoded_payload + padding).decode("utf-8")
+        )
+    except Exception:
+        return None
+
+    username = payload.get("u")
+    exp = payload.get("exp")
+    if not isinstance(username, str) or not isinstance(exp, int):
+        return None
+    if exp <= int(time.time()):
+        return None
+    if not secrets.compare_digest(
+        username.encode("utf-8"), ADMIN_USERNAME.encode("utf-8")
+    ):
+        return None
+    return username
+
+
+def _parse_basic_auth_header(request: Request) -> tuple[str, str] | None:
+    """Optional Basic Auth parser for API clients (curl/scripts) without browser popups."""
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header.lower().startswith("basic "):
+        return None
+    try:
+        decoded = base64.b64decode(auth_header[6:].strip()).decode("utf-8")
+    except Exception:
+        return None
+    if ":" not in decoded:
+        return None
+    username, _, password = decoded.partition(":")
+    return username, password
+
+
+def get_authenticated_admin_optional(request: Request) -> str | None:
+    """Return authenticated admin username from session cookie or Basic Auth header."""
+    session_user = verify_session_token(request.cookies.get(SESSION_COOKIE_NAME))
+    if session_user:
+        return session_user
+
+    basic_creds = _parse_basic_auth_header(request)
+    if basic_creds and _credentials_match(basic_creds[0], basic_creds[1]):
+        return basic_creds[0]
+    return None
+
+
+def verify_admin(request: Request) -> str:
+    """Require an authenticated admin session cookie or Basic Auth header."""
+    admin_user = get_authenticated_admin_optional(request)
+    if not admin_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid admin credentials.",
-            headers={"WWW-Authenticate": 'Basic realm="CareDesk India Admin"'},
+            detail="Authentication required. Please sign in at /admin/login.",
         )
-    return credentials.username
+    return admin_user
 
 
 def compute_dashboard_stats(inquiries: list[PatientInquiry]) -> DashboardStats:
@@ -400,17 +498,92 @@ def visa_guide_page(request: Request):
 
 
 # ---------------------------------------------------------------------------
-# Admin HTML & Protected File Download
+# Admin Auth, HTML Dashboard & Protected File Download
 # ---------------------------------------------------------------------------
+
+
+@app.get("/admin/login", response_class=HTMLResponse, include_in_schema=False)
+def admin_login_page(request: Request, logged_out: int = 0):
+    """Render the mobile-friendly admin login form."""
+    if get_authenticated_admin_optional(request):
+        return RedirectResponse(url="/admin", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_login.html",
+        context={
+            "active_page": "admin",
+            "error": None,
+            "username": "",
+            "logged_out": bool(logged_out),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/admin/login", response_class=HTMLResponse, include_in_schema=False)
+def admin_login_submit(
+    request: Request,
+    username: str = Form(default=""),
+    password: str = Form(default=""),
+):
+    """Verify credentials and set an HttpOnly signed session cookie."""
+    cleaned_username = username.strip()
+    if not _credentials_match(cleaned_username, password):
+        return templates.TemplateResponse(
+            request=request,
+            name="admin_login.html",
+            context={
+                "active_page": "admin",
+                "error": "Invalid username or password. Please try again.",
+                "username": cleaned_username,
+                "logged_out": False,
+            },
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    token = create_session_token(cleaned_username)
+    response = RedirectResponse(url="/admin", status_code=status.HTTP_303_SEE_OTHER)
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        max_age=SESSION_TTL_SECONDS,
+        httponly=True,
+        secure=_is_https_request(request),
+        samesite="lax",
+        path="/",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/admin/logout", include_in_schema=False)
+def admin_logout(request: Request):
+    """Clear the admin session cookie and return to the login page."""
+    response = RedirectResponse(
+        url="/admin/login?logged_out=1", status_code=status.HTTP_303_SEE_OTHER
+    )
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=_is_https_request(request),
+        samesite="lax",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/admin", response_class=HTMLResponse, include_in_schema=False)
 def admin_dashboard(
     request: Request,
-    admin_user: str = Depends(verify_admin),
     db: Session = Depends(get_db),
 ):
-    """Render the Basic-Auth-protected inquiry management dashboard."""
+    """Render the session-protected inquiry management dashboard."""
+    admin_user = get_authenticated_admin_optional(request)
+    if not admin_user:
+        return RedirectResponse(url="/admin/login", status_code=status.HTTP_303_SEE_OTHER)
+
     inquiries = list(
         db.scalars(
             select(PatientInquiry).order_by(
@@ -429,6 +602,7 @@ def admin_dashboard(
             "stats": stats,
             "valid_statuses": VALID_STATUSES,
         },
+        headers={"Cache-Control": "no-store"},
     )
 
 
@@ -467,7 +641,10 @@ def download_medical_report(
         path=str(file_path),
         media_type=inquiry.report_content_type or "application/octet-stream",
         filename=download_label,
-        headers={"X-Content-Type-Options": "nosniff"},
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
     )
 
 
