@@ -1,4 +1,4 @@
-"""Pydantic validation schemas for CareDesk India API requests and responses."""
+"""Pydantic validation schemas for CareSuggest API requests and responses."""
 
 import re
 from datetime import datetime

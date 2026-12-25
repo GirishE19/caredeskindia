@@ -1,1 +1,1 @@
-"""CareDesk India Medical & Wellness Tourism Concierge application package."""
+"""CareSuggest Medical & Wellness Tourism Concierge application package."""

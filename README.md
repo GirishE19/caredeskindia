@@ -1,8 +1,8 @@
-# CareDesk India — Medical & Wellness Tourism Concierge (Bengaluru, India)
+# CareSuggest — Medical & Wellness Tourism Concierge (Bengaluru, India)
 
 A lightweight, mobile-responsive full-stack web application built with **FastAPI**, **Jinja2 + Tailwind CSS (CDN)**, and **SQLite + SQLAlchemy**. It runs locally with zero external database setup — tables and sample Bengaluru procedure costs / partner hospitals are automatically created and seeded on first startup.
 
-> **Disclaimer:** CareDesk India is a non-medical coordination platform placeholder. Partner hospital profiles and procedure costs are illustrative estimates for demonstration. Patients always pay hospitals directly.
+> **Disclaimer:** CareSuggest is a non-medical coordination platform placeholder. Partner hospital profiles and procedure costs are illustrative estimates for demonstration. Patients always pay hospitals directly.
 
 ---
 
@@ -77,7 +77,7 @@ The app works immediately with default values. To customize credentials or conta
 | `ADMIN_PASSWORD` | `carevya-admin-2026` | Admin login password (**change before deployment!**) |
 | `SESSION_SECRET` | *(derived from `ADMIN_PASSWORD`)* | Optional secret key for signing `HttpOnly` admin session cookies |
 | `WHATSAPP_NUMBER` | `916361320183` | Concierge WhatsApp number for `wa.me` button |
-| `CONCIERGE_EMAIL` | `concierge@caredeskindia.example` | Footer contact email placeholder |
+| `CONCIERGE_EMAIL` | `concierge@caresuggest.example` | Footer contact email placeholder |
 | `DATABASE_URL` | `sqlite:///.../carevya.db` | Optional SQLAlchemy database URL override |
 
 Example (Windows PowerShell):
@@ -130,4 +130,4 @@ uvicorn app.main:app --reload
 
 ## Deploying to Hostinger VPS
 
-Ready-to-use `systemd`, Nginx, environment template, and step-by-step Ubuntu deployment instructions for **caredeskindia** are included in [`deploy/hostinger/`](deploy/hostinger/DEPLOY_HOSTINGER.md).
+Ready-to-use `systemd`, Nginx, environment template, and step-by-step Ubuntu deployment instructions for **CareSuggest** (using legacy `caredeskindia` filenames) are included in [`deploy/hostinger/`](deploy/hostinger/DEPLOY_HOSTINGER.md).

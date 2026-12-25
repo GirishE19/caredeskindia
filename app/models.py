@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for CareDesk India."""
+"""SQLAlchemy ORM models for CareSuggest."""
 
 from datetime import datetime, timezone
 

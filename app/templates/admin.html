@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Admin Dashboard — CareDesk India{% endblock %}
+{% block title %}Admin Dashboard — CareSuggest{% endblock %}
 
 {% block content %}
 <section class="py-8 sm:py-10">
@@ -106,7 +106,7 @@
           </thead>
           <tbody id="inquiries-tbody" class="divide-y divide-slate-100 bg-white">
             {% for inq in inquiries %}
-            {% set wa_link = whatsapp_url(inq.whatsapp_number, "Hello " ~ inq.full_name ~ ", this is CareDesk India regarding your inquiry " ~ inq.reference_id ~ ".") %}
+            {% set wa_link = whatsapp_url(inq.whatsapp_number, "Hello " ~ inq.full_name ~ ", this is CareSuggest regarding your inquiry " ~ inq.reference_id ~ ".") %}
             <tr
               class="inquiry-row hover:bg-slate-50/80 transition-colors align-top"
               data-inquiry-id="{{ inq.id }}"

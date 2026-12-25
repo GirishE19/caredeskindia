@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-logger = logging.getLogger("caredeskindia")
+logger = logging.getLogger("caresuggest")
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
 SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "").strip()

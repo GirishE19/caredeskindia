@@ -1,4 +1,4 @@
-"""FastAPI application entry point for CareDesk India Medical & Wellness Concierge."""
+"""FastAPI application entry point for CareSuggest Medical & Wellness Concierge."""
 
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip()
 SESSION_COOKIE_NAME = "cdi_admin_session"
 SESSION_TTL_SECONDS = 12 * 3600  # 12 hours
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "916361320183")
-CONCIERGE_EMAIL = os.getenv("CONCIERGE_EMAIL", "concierge@caredeskindia.example")
+CONCIERGE_EMAIL = os.getenv("CONCIERGE_EMAIL", "concierge@caresuggest.example")
 
 SPECIALTY_ORDER: tuple[str, ...] = (
     "Orthopedics",
@@ -114,7 +114,7 @@ LANGUAGE_OPTIONS: tuple[str, ...] = (
     "Other",
 )
 
-logger = logging.getLogger("caredeskindia")
+logger = logging.getLogger("caresuggest")
 logging.basicConfig(level=logging.INFO)
 
 
@@ -305,7 +305,7 @@ def _session_signing_key() -> bytes:
     """Return HMAC key for signing admin session cookies."""
     if SESSION_SECRET:
         return hashlib.sha256(SESSION_SECRET.encode("utf-8")).digest()
-    return hashlib.sha256(f"caredeskindia-session:{ADMIN_PASSWORD}".encode("utf-8")).digest()
+    return hashlib.sha256(f"caresuggest-session:{ADMIN_PASSWORD}".encode("utf-8")).digest()
 
 
 def _is_https_request(request: Request) -> bool:
@@ -459,12 +459,12 @@ async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         seed_database(db)
-    logger.info("CareDesk India initialized (DB ready, seed checked, uploads dir ready).")
+    logger.info("CareSuggest initialized (DB ready, seed checked, uploads dir ready).")
     yield
 
 
 app = FastAPI(
-    title="CareDesk India — Medical & Wellness Tourism Concierge",
+    title="CareSuggest — Medical & Wellness Tourism Concierge",
     description=(
         "Non-medical international patient coordination platform for accredited "
         "hospitals in Bengaluru, India."
@@ -483,7 +483,7 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 templates.env.globals["whatsapp_url"] = build_whatsapp_url
 templates.env.globals["concierge_whatsapp"] = build_whatsapp_url(
     WHATSAPP_NUMBER,
-    "Hello CareDesk India! I would like help comparing hospital quotes in Bengaluru.",
+    "Hello CareSuggest! I would like help comparing hospital quotes in Bengaluru.",
 )
 templates.env.globals["concierge_email"] = CONCIERGE_EMAIL
 templates.env.globals["current_year"] = lambda: datetime.now(timezone.utc).year
@@ -508,7 +508,7 @@ async def add_security_headers(request: Request, call_next):
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def landing_page(request: Request, db: Session = Depends(get_db)):
-    """Render the public CareDesk India landing page."""
+    """Render the public CareSuggest landing page."""
     procedures = list(
         db.scalars(
             select(ProcedureCost).order_by(
@@ -745,7 +745,7 @@ def health_check():
     """Simple liveness endpoint reporting active storage backends (no secrets)."""
     return {
         "status": "ok",
-        "service": "caredeskindia",
+        "service": "caresuggest",
         "db": "sqlite" if is_sqlite else "postgres",
         "storage": "supabase" if is_supabase_storage_enabled() else "local",
     }
@@ -881,7 +881,7 @@ async def create_inquiry(
         report_original_name=inquiry.report_original_name,
         created_at=inquiry.created_at,
         message=(
-            "Thank you! Your inquiry has been received. A CareDesk India coordinator will "
+            "Thank you! Your inquiry has been received. A CareSuggest coordinator will "
             "reach out within 24–48 hours with transparent hospital options."
         ),
     )
