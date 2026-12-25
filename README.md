@@ -77,7 +77,7 @@ The app works immediately with default values. To customize credentials or conta
 | `ADMIN_PASSWORD` | `carevya-admin-2026` | Admin login password (**change before deployment!**) |
 | `SESSION_SECRET` | *(derived from `ADMIN_PASSWORD`)* | Optional secret key for signing `HttpOnly` admin session cookies |
 | `WHATSAPP_NUMBER` | `916361320183` | Concierge WhatsApp number for `wa.me` button |
-| `CONCIERGE_EMAIL` | `concierge@caresuggest.example` | Footer contact email placeholder |
+| `CONCIERGE_EMAIL` | `caresuggest.india@gmail.com` | Footer contact email |
 | `DATABASE_URL` | `sqlite:///.../carevya.db` | Optional SQLAlchemy database URL override |
 
 Example (Windows PowerShell):

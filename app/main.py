@@ -93,7 +93,7 @@ SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip()
 SESSION_COOKIE_NAME = "cdi_admin_session"
 SESSION_TTL_SECONDS = 12 * 3600  # 12 hours
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "916361320183")
-CONCIERGE_EMAIL = os.getenv("CONCIERGE_EMAIL", "concierge@caresuggest.example")
+CONCIERGE_EMAIL = os.getenv("CONCIERGE_EMAIL", "caresuggest.india@gmail.com")
 
 SPECIALTY_ORDER: tuple[str, ...] = (
     "Orthopedics",
